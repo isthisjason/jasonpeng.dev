@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 
 import appCss from '../styles.css?url'
 import { PortfolioChatbotEmbed } from '../components/PortfolioChatbotEmbed'
-import { CursorRipple } from '../components/CursorRipple'
 import ThemeToggle, { type ThemeMode } from '../components/ThemeToggle'
 
 const siteUrl = 'https://jasonpeng.dev'
@@ -12,7 +11,7 @@ const siteDescription =
   'Jason Peng is a full-stack software developer and Computer Science graduate building React, TypeScript, Java, Python, cloud, security, and AI-assisted product systems.'
 const siteKeywords =
   'Jason Peng, full-stack software developer, software developer portfolio, React, TypeScript, Java, Spring Boot, Python, FastAPI, Cloudflare Workers, AWS, PostgreSQL, security hardening, RAG chatbot, PyTorch'
-const socialImage = `${siteUrl}/logo512.png`
+const socialImage = `${siteUrl}/og.png`
 
 export const Route = createRootRoute({
   head: () => ({
@@ -89,19 +88,19 @@ export const Route = createRootRoute({
       },
       {
         property: 'og:image:width',
-        content: '512',
+        content: '1200',
       },
       {
         property: 'og:image:height',
-        content: '512',
+        content: '630',
       },
       {
         property: 'og:image:alt',
-        content: 'Blue robot favicon for Jason Peng',
+        content: 'Jason Peng, full-stack software developer',
       },
       {
         name: 'twitter:card',
-        content: 'summary',
+        content: 'summary_large_image',
       },
       {
         name: 'twitter:title',
@@ -117,7 +116,7 @@ export const Route = createRootRoute({
       },
       {
         name: 'twitter:image:alt',
-        content: 'Blue robot favicon for Jason Peng',
+        content: 'Jason Peng, full-stack software developer',
       },
     ],
     links: [
@@ -173,11 +172,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="font-sans antialiased [overflow-wrap:anywhere] selection:bg-[rgba(181,86,47,0.22)]">
+      <body className="font-sans antialiased [overflow-wrap:anywhere]">
         {children}
         <ThemeToggle mode={mode} onToggle={toggleMode} />
         <PortfolioChatbotEmbed mode={mode} />
-        <CursorRipple />
         <Scripts />
       </body>
     </html>

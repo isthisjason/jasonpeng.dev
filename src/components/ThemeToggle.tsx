@@ -1,3 +1,5 @@
+import { Moon, Sun } from 'lucide-react'
+
 type ThemeMode = 'light' | 'dark'
 type ThemeToggleProps = {
   mode: ThemeMode
@@ -5,9 +7,10 @@ type ThemeToggleProps = {
 }
 
 export default function ThemeToggle({ mode, onToggle }: ThemeToggleProps) {
-  const currentLabel = mode === 'dark' ? 'Dark Mode' : 'Light Mode'
-  const nextLabel = mode === 'dark' ? 'Light Mode' : 'Dark Mode'
-  const label = `Current theme: ${currentLabel}. Switch to ${nextLabel}.`
+  const currentLabel = mode === 'dark' ? 'Dark mode' : 'Light mode'
+  const nextLabel = mode === 'dark' ? 'light mode' : 'dark mode'
+  const label = `${currentLabel} is on. Switch to ${nextLabel}`
+  const Icon = mode === 'dark' ? Moon : Sun
 
   return (
     <button
@@ -15,12 +18,9 @@ export default function ThemeToggle({ mode, onToggle }: ThemeToggleProps) {
       onClick={onToggle}
       aria-label={label}
       title={label}
-      className="button-reactive accent-orbit theme-toggle-button z-[80] inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary/70 bg-primary px-4 py-2 text-xs font-semibold tracking-[0.08em] text-on-primary backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.22)]"
+      className="theme-toggle-button z-[80] inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-line-strong bg-raised px-4 text-sm text-ink-2 transition-[border-color,color,transform] duration-150 ease-out hover:border-ink-3 hover:text-ink active:scale-[0.98]"
     >
-      <span
-        aria-hidden="true"
-        className="inline-block h-2.5 w-2.5 rounded-full bg-on-primary shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-primary)_18%,transparent)]"
-      />
+      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
       <span className="theme-toggle-label">{currentLabel}</span>
     </button>
   )
