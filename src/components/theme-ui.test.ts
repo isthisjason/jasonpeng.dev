@@ -13,17 +13,17 @@ describe('theme UI configuration', () => {
   })
 
   it('exports the portfolio content used by the homepage', () => {
-    expect(heroHeading).toBe("Hi, I'm Jason.")
+    expect(heroHeading).toBe("Hi, I'm Jason")
     expect(projectCards.some((project) => project.title === 'Portfolio LLM Assistant')).toBe(true)
     expect(skillGroups.map((group) => group.label)).toEqual([
       'Languages',
-      'Frameworks and Data',
-      'Cloud and Tools',
-      'AI Video and ML',
+      'Frameworks and data',
+      'Cloud and tools',
+      'AI video and ML',
     ])
     expect(skillGroups.find((group) => group.label === 'Languages')?.items).toEqual(expect.arrayContaining(['Java', 'Python', 'TypeScript', 'GDScript']))
-    expect(skillGroups.find((group) => group.label === 'Frameworks and Data')?.items).toEqual(expect.arrayContaining(['Spring Boot', 'FastAPI', 'Godot 4']))
-    expect(skillGroups.find((group) => group.label === 'Cloud and Tools')?.items).toEqual(expect.arrayContaining(['Cloudflare D1', 'Cloudflare R2']))
-    expect(skillGroups.find((group) => group.label === 'AI Video and ML')?.items).toEqual(['ComfyUI', 'PyTorch'])
+    expect(skillGroups.find((group) => group.label === 'Frameworks and data')?.items).toEqual(expect.arrayContaining(['Spring Boot', 'FastAPI', 'Godot 4']))
+    expect(skillGroups.find((group) => group.label === 'Cloud and tools')?.items).toEqual(expect.arrayContaining(['Cloudflare D1', 'Cloudflare R2']))
+    expect(skillGroups.find((group) => group.label === 'AI video and ML')?.items).toEqual(['ComfyUI', 'PyTorch'])
   })
 })

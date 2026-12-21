@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, ExternalLink, Menu, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react'
 
 function openChatbot() {
   const host = document.getElementById('portfolio-chatbot-widget')
@@ -7,7 +7,7 @@ function openChatbot() {
   launcher?.click()
 }
 
-const heroHeading = "Hi, I'm Jason."
+const heroHeading = "Hi, I'm Jason"
 
 type ProjectCard = {
   title: string
@@ -15,6 +15,8 @@ type ProjectCard = {
   href?: string
   hrefLabel?: string
   demoAction?: () => void
+  /** Optional screenshot or frame from the project, served from /public. 16:10 works best. */
+  image?: { src: string; alt: string }
   description: string
   highlights: string[]
   tech: string[]
@@ -24,7 +26,7 @@ type ProjectCard = {
 const projectCards: ProjectCard[] = [
   {
     title: 'Weave',
-    eyebrow: 'Sep 2026 to Present',
+    eyebrow: 'Sep 2026 to present',
     description:
       'An AI video production pipeline that generates short clips, maintains continuity across scenes, and assembles video and audio into longer sequences.',
     highlights: [
@@ -35,9 +37,13 @@ const projectCards: ProjectCard[] = [
   },
   {
     title: 'Prairie Amber Cattery',
-    eyebrow: 'Mar 2026 to Present',
+    eyebrow: 'Mar 2026 to present',
     href: 'https://prairieambercattery.com',
     hrefLabel: 'prairieambercattery.com',
+    image: {
+      src: '/projects/prairie-amber-cattery.webp',
+      alt: 'Home page of prairieambercattery.com with an Abyssinian cat beside the headline',
+    },
     description:
       'A live business site that helps prospective customers find contact information and submit kitten applications.',
     highlights: [
@@ -48,7 +54,7 @@ const projectCards: ProjectCard[] = [
   },
   {
     title: '2D Action RPG',
-    eyebrow: 'Nov 2026 to Present',
+    eyebrow: 'Nov 2026 to present',
     description:
       'A playable Godot prototype with five character classes, crafting, quests, and a vendor economy. Used written specs and code review to guide AI-assisted development.',
     highlights: [
@@ -102,7 +108,7 @@ const projectCards: ProjectCard[] = [
 const workExperience = [
   {
     title: 'Video Editor',
-    dates: 'Sep 2018 – Dec 2021',
+    dates: 'Sep 2018 to Dec 2021',
     company: 'Case Media',
     location: 'Calgary, AB',
     bullets: [
@@ -112,7 +118,7 @@ const workExperience = [
   },
   {
     title: 'Associate',
-    dates: 'May 2017 – Mar 2020',
+    dates: 'May 2017 to Mar 2020',
     company: 'Walmart Inc.',
     location: 'Calgary, AB',
     bullets: [
@@ -124,105 +130,116 @@ const workExperience = [
 
 const skillGroups = [
   { label: 'Languages', items: ['Python', 'Java', 'TypeScript', 'JavaScript', 'GDScript'] },
-  { label: 'Frameworks and Data', items: ['React', 'TanStack Start', 'Spring Boot', 'FastAPI', 'Django', 'PostgreSQL', 'Godot 4'] },
-  { label: 'Cloud and Tools', items: ['Cloudflare Workers', 'Cloudflare D1', 'Cloudflare R2', 'AWS', 'Docker', 'Git', 'CI/CD'] },
-  { label: 'AI Video and ML', items: ['ComfyUI', 'PyTorch'] },
+  { label: 'Frameworks and data', items: ['React', 'TanStack Start', 'Spring Boot', 'FastAPI', 'Django', 'PostgreSQL', 'Godot 4'] },
+  { label: 'Cloud and tools', items: ['Cloudflare Workers', 'Cloudflare D1', 'Cloudflare R2', 'AWS', 'Docker', 'Git', 'CI/CD'] },
+  { label: 'AI video and ML', items: ['ComfyUI', 'PyTorch'] },
 ]
+
+const navLinks = [
+  ['About', 'about'],
+  ['Projects', 'projects'],
+  ['Experience', 'experience'],
+  ['Skills', 'skills'],
+  ['Contact', 'contact'],
+] as const
+
+// The try/catch card is the site's voice. Comment lines render muted.
+const heroCode = `try {
+  dreamJob.apply();
+  dreamJob.get();
+} catch (OverqualifiedException e) {
+  // add more side projects
+} catch (UnderqualifiedException e) {
+  // also add more side projects
+} finally {
+  keepBuilding();
+}`
+
+const ICON = 'h-4 w-4 shrink-0'
+const SECTION = 'border-t border-line py-20 md:py-24'
+const CONTAINER = 'mx-auto max-w-6xl px-6 md:px-8'
+const SECTION_LABEL = 'mb-8 text-sm font-medium text-ink-2'
+const CARD = 'rounded-2xl border border-line bg-surface p-6'
+const BULLET = 'mt-[11px] h-px w-2 shrink-0 bg-ink-3'
+const META = 'font-mono text-xs text-ink-3 tabular-nums'
+const BUTTON_BASE =
+  'inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-[15px] font-medium no-underline transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98]'
+const BUTTON_PRIMARY = `${BUTTON_BASE} bg-accent text-on-accent hover:bg-accent-hover`
+const BUTTON_SECONDARY = `${BUTTON_BASE} border border-line-strong bg-raised text-ink hover:border-ink-3`
 
 export function HomePage() {
   const [activeSection, setActiveSection] = useState('top')
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActiveSection(entry.target.id || 'top')
-        }
-      },
-      { threshold: 0.25 },
-    )
-    document.querySelectorAll('section[id], main[id]').forEach((s) => observer.observe(s))
-    return () => observer.disconnect()
-  }, [])
-
-  useEffect(() => {
-    const revealTargets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
-    if (revealTargets.length === 0) return
-
-    const motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (motionReduced) {
-      revealTargets.forEach((el) => el.classList.add('is-revealed'))
-      return
+    const ids = navLinks.map(([, id]) => id)
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const line = window.innerHeight * 0.4
+      let current = 'top'
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= line) current = id
+      }
+      setActiveSection(current)
     }
-
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue
-          entry.target.classList.add('is-revealed')
-          revealObserver.unobserve(entry.target)
-        }
-      },
-      { threshold: 0.2, rootMargin: '0px 0px -8% 0px' },
-    )
-
-    for (const target of revealTargets) {
-      const delay = target.dataset.revealDelay
-      target.style.setProperty('--reveal-delay', `${Number(delay || 0)}ms`)
-      revealObserver.observe(target)
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
     }
-
-    return () => revealObserver.disconnect()
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [])
 
   return (
     <>
-      {/* ── SCROLL GLOW ─────────────────────────────────────── */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="scroll-glow" data-section={activeSection} />
-      </div>
-
       {/* ── NAV ─────────────────────────────────────────────── */}
-      <nav className="theme-surface fixed top-0 z-50 w-full border-b border-surface-container-high/60 bg-surface-container-lowest/90 shadow-[0_1px_0_color-mix(in_srgb,var(--color-primary)_12%,transparent)] backdrop-blur-xl">
-        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-start px-5 sm:px-6 md:px-8">
-          <a
-            href="#top"
-            className="hero-wordmark font-headline text-sm font-bold tracking-[0.15em] text-on-surface uppercase no-underline"
-          >
+      <nav className="fixed top-0 z-50 w-full border-b border-line bg-page/90 backdrop-blur-md">
+        <div className={`${CONTAINER} relative flex h-16 items-center`}>
+          <a href="#top" className="text-base font-medium text-ink no-underline">
             Jason Peng
           </a>
-          <div className="ml-auto flex items-center md:hidden">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={menuOpen}
-              className="button-reactive inline-flex min-h-[44px] w-11 items-center justify-center rounded-md border border-primary/35 text-primary"
-            >
-              {menuOpen
-                ? <X className="h-4 w-4" aria-hidden="true" />
-                : <Menu className="h-4 w-4" aria-hidden="true" />}
-            </button>
-          </div>
           <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 md:flex">
-            <a className="top-nav-link" href="#about">About</a>
-            <a className="top-nav-link" href="#projects">Projects</a>
-            <a className="top-nav-link" href="#experience">Experience</a>
-            <a className="top-nav-link" href="#contact">Contact</a>
+            {navLinks.map(([label, id]) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                aria-current={activeSection === id ? 'location' : undefined}
+                className={`text-sm no-underline transition-colors duration-150 ease-out hover:text-ink ${
+                  activeSection === id ? 'text-ink' : 'text-ink-2'
+                }`}
+              >
+                {label}
+              </a>
+            ))}
           </div>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line-strong bg-raised text-ink md:hidden"
+          >
+            {menuOpen ? <X className={ICON} strokeWidth={1.5} aria-hidden="true" /> : <Menu className={ICON} strokeWidth={1.5} aria-hidden="true" />}
+          </button>
         </div>
 
-        {/* ── MOBILE DROPDOWN ─────────────────────────────────── */}
+        {/* ── MOBILE MENU ─────────────────────────────────────── */}
         {menuOpen && (
-          <div className="md:hidden border-t border-surface-container-high/60 bg-surface-container-lowest/95 backdrop-blur-xl">
-            <div className="mx-auto max-w-7xl px-5">
-              {[['About', '#about'], ['Projects', '#projects'], ['Experience', '#experience'], ['Skills', '#skills'], ['Contact', '#contact']].map(([label, href]) => (
+          <div className="border-t border-line bg-page md:hidden">
+            <div className="mx-auto max-w-6xl px-6 py-2">
+              {navLinks.map(([label, id]) => (
                 <a
-                  key={href}
-                  href={href}
+                  key={id}
+                  href={`#${id}`}
                   onClick={() => setMenuOpen(false)}
-                  className="flex min-h-[52px] items-center border-b border-surface-container-high/40 text-sm font-semibold text-on-surface-variant transition-colors duration-150 last:border-0 hover:text-on-surface"
+                  className="flex h-12 items-center text-[15px] text-ink-2 no-underline transition-colors duration-150 ease-out hover:text-ink"
                 >
                   {label}
                 </a>
@@ -232,108 +249,72 @@ export function HomePage() {
         )}
       </nav>
 
-      <main id="top" className="relative z-10 pt-16">
+      <main id="top" className="pt-16">
         {/* ── HERO ────────────────────────────────────────────── */}
-        <div className="relative">
-        <section className="relative mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-center px-5 py-12 sm:px-6 sm:py-16 md:px-8 md:py-20">
-          <div className="flex flex-col gap-10 sm:gap-12 lg:flex-row lg:items-center lg:gap-10">
-            {/* text */}
-            <div className="relative z-10 flex-1 space-y-7 load-in-up">
-              <h1 className="hero-title font-headline text-[clamp(2.55rem,10.5vw,6.25rem)] font-black leading-[0.92] tracking-[-0.02em] text-on-surface">
-                Hi, I'm<br />Jason.
+        <section className={`${CONTAINER} flex min-h-[calc(100svh-4rem)] items-center py-16 md:py-20`}>
+          <div className="grid w-full items-center gap-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_400px]">
+            <div className="enter">
+              <h1 className="text-[40px] leading-[1.04] font-medium tracking-[-0.02em] text-ink sm:text-[56px] lg:text-[72px] lg:tracking-[-0.03em]">
+                {heroHeading}
               </h1>
+              <p className="mt-6 max-w-[36rem] text-lg leading-[1.6] text-ink-2 sm:text-xl">
+                Full-stack developer and University of Saskatchewan Computer Science graduate. I build AI video tools, ML research software and production web apps.
+              </p>
 
-              <div className="theme-surface hero-code-card max-w-full overflow-hidden rounded-xl border border-surface-container-high bg-surface-container/85 shadow-[var(--interactive-shadow)] sm:max-w-xl">
-                <div className="flex items-center gap-2 border-b border-surface-container-high/70 px-4 py-3">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" aria-hidden="true" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" aria-hidden="true" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" aria-hidden="true" />
-                </div>
-                <pre className="m-0 overflow-x-auto whitespace-pre-wrap break-words px-4 py-4 text-[0.76rem] leading-relaxed text-on-surface sm:text-sm"><code>{`try {
-  dreamJob.apply();
-  dreamJob.get();
-} catch (OverqualifiedException e) {
-  // add more side projects
-} catch (UnderqualifiedException e) {
-  // also add more side projects
-} finally {
-  keepBuilding();
-}`}</code></pre>
-              </div>
+              <pre className="mt-8 max-w-md overflow-x-auto rounded-xl border border-line bg-surface px-5 py-4 font-mono text-[13px] leading-6 text-ink-2">
+                <code>
+                  {heroCode.split('\n').map((line, i) => (
+                    <span key={i} className={`block ${line.trim().startsWith('//') ? 'text-ink-3' : ''}`}>
+                      {line}
+                    </span>
+                  ))}
+                </code>
+              </pre>
 
-              <div className="flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap">
-                <a
-                  href="#projects"
-                  className="button-reactive group inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-on-primary no-underline shadow-[var(--interactive-shadow)] sm:w-auto"
-                >
-                  View Projects
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                  />
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <a href="#projects" className={BUTTON_PRIMARY}>
+                  View projects
+                  <ArrowRight className={ICON} strokeWidth={1.5} aria-hidden="true" />
                 </a>
                 <a
                   href="https://github.com/isthisjason"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="button-reactive inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-primary/60 bg-transparent px-6 py-3 font-semibold text-primary no-underline sm:w-auto"
+                  className={BUTTON_SECONDARY}
                 >
-                  GitHub Profile
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://linkedin.com/in/isthisjason"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="button-reactive inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-primary/60 bg-transparent px-6 py-3 font-semibold text-primary no-underline sm:w-auto"
-                >
-                  LinkedIn
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  GitHub
+                  <ArrowUpRight className={`${ICON} text-ink-3`} strokeWidth={1.5} aria-hidden="true" />
                 </a>
               </div>
             </div>
 
-            {/* photo */}
-            <div className="relative shrink-0 load-in-up load-in-delay-2 lg:w-[340px] xl:w-[380px]">
-              <div className="theme-surface accent-orbit overflow-hidden rounded-2xl border border-surface-container-high">
-                <img
-                  src="/photos/IMG_49582.png"
-                  alt="Jason Peng portrait"
-                  width={1700}
-                  height={2100}
-                  className="block h-full min-h-[18rem] w-full object-cover object-center sm:min-h-[22rem] md:min-h-[26rem]"
-                  loading="eager"
-                />
-              </div>
-              {/* offset accent border */}
-              <div
-                aria-hidden="true"
-                className="absolute -bottom-2.5 -right-2.5 -z-10 h-full w-full rounded-2xl border border-primary/20"
+            <div className="enter enter-delay mx-auto w-full max-w-[400px] lg:mx-0">
+              <img
+                src="/photos/IMG_49582.png"
+                alt="Jason Peng standing outdoors with arms crossed"
+                width={1700}
+                height={2100}
+                className="block aspect-[4/5] w-full rounded-2xl border border-line object-cover object-center"
+                loading="eager"
               />
             </div>
           </div>
         </section>
-        </div>
 
         {/* ── EDUCATION ───────────────────────────────────────── */}
-        <section id="about" className="theme-surface relative border-t border-surface-container-high/30 bg-section-mid py-12 sm:py-14 md:py-16">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-8">
-            <p className="theme-copy section-kicker mb-6 text-xs font-semibold tracking-[0.25em] uppercase">
-              01 / Education
-            </p>
+        <section id="about" className={SECTION}>
+          <div className={CONTAINER}>
+            <p className={SECTION_LABEL}>Education</p>
             <div className="grid gap-6 md:grid-cols-12">
-              <div className="md:col-span-5">
-                <h2 className="theme-copy font-headline text-3xl font-bold leading-tight text-on-surface md:text-4xl">
-                  University of<br />Saskatchewan
-                </h2>
-              </div>
-              <div className="space-y-2 md:col-span-7 md:pt-1">
-                <p className="theme-copy text-lg text-on-surface">
-                  Bachelor of Science in Computer Science
-                </p>
-                <p className="theme-copy text-sm text-on-surface-variant">
-                  GPA: 3.54 <span aria-hidden="true">·</span>{' '}
-                  <span className="font-medium">Graduated with Great Distinction</span>
+              <h2 className="text-[28px] leading-[1.15] font-medium tracking-[-0.01em] text-ink md:col-span-5 md:text-[36px]">
+                University of Saskatchewan
+              </h2>
+              <div className="space-y-2 md:col-span-7 md:pt-2">
+                <p className="text-lg text-ink">Bachelor of Science in Computer Science</p>
+                <p className="text-sm text-ink-2">
+                  <span className="tabular-nums">GPA 3.54</span>
+                  <span aria-hidden="true" className="mx-2 text-ink-3">·</span>
+                  Graduated with Great Distinction
                 </p>
               </div>
             </div>
@@ -341,116 +322,37 @@ export function HomePage() {
         </section>
 
         {/* ── PROJECTS ────────────────────────────────────────── */}
-        <section id="projects" className="theme-surface border-t border-surface-container-high/30 bg-section-raised py-12 sm:py-14 md:py-16">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-8">
-            <p className="theme-copy section-kicker mb-3 text-xs font-semibold tracking-[0.25em] uppercase">
-              02 / Projects
-            </p>
-
-            <div className="grid gap-5 md:grid-cols-2">
+        <section id="projects" className={SECTION}>
+          <div className={CONTAINER}>
+            <p className={SECTION_LABEL}>Projects</p>
+            <div className="grid gap-4 md:grid-cols-2">
               {projectCards.map((project, index) => (
-                <article
-                  key={project.title}
-                  data-reveal
-                  data-reveal-delay={index * 70}
-                  className="theme-surface accent-card reveal-card flex h-full flex-col rounded-xl border border-surface-container-high bg-surface-container p-5 transition-colors duration-300 hover:border-primary/45 hover:shadow-[0_20px_48px_color-mix(in_srgb,var(--color-primary)_16%,transparent)] sm:p-6"
-                >
-                  {/* card header */}
-                  <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                    <div>
-                      <p className="theme-copy section-kicker mb-1.5 text-xs font-semibold tracking-[0.2em] uppercase">
-                        {project.eyebrow}
-                      </p>
-                      <h3 className="theme-copy font-headline text-xl font-bold text-on-surface">
-                        {project.title}
-                      </h3>
-                    </div>
-
-                    {project.demoAction ? (
-                      <button
-                        type="button"
-                        onClick={project.demoAction}
-                        className="button-reactive inline-flex min-h-[44px] cursor-pointer whitespace-nowrap rounded-md border border-primary/70 bg-primary px-3.5 py-2 text-sm font-semibold tracking-wide text-on-primary md:min-h-0 md:px-3 md:py-1 md:text-xs"
-                      >
-                        Demo
-                      </button>
-                    ) : null}
-                  </div>
-
-                  {/* project link */}
-                  {project.href ? (
-                    <a
-                      href={project.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-link mb-3 gap-1.5 text-sm text-on-surface-variant/45"
-                    >
-                      {project.hrefLabel ?? project.href}
-                      <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    </a>
-                  ) : null}
-
-                  {/* description */}
-                  <p className="theme-copy mb-4 text-sm leading-relaxed text-on-surface-variant">
-                    {project.description}
-                  </p>
-
-                  {/* highlights */}
-                  <ul className="mb-5 space-y-2.5">
-                    {project.highlights.map((highlight) => (
-                      <li key={highlight} className="theme-copy flex gap-2.5 text-sm text-on-surface-variant/70">
-                        <span className="mt-0.5 shrink-0 text-primary" aria-hidden="true">→</span>
-                        <span>{highlight}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* tech stack */}
-                  <div className="mt-auto flex flex-wrap gap-1.5">
-                    {project.tech.map((tech) => (
-                      <span
-                        key={tech}
-                        className="theme-surface theme-copy accent-pill rounded-md px-2.5 py-1 text-xs font-medium"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </article>
+                <ProjectArticle key={project.title} project={project} featured={index < FEATURED_COUNT} />
               ))}
             </div>
           </div>
         </section>
 
         {/* ── EXPERIENCE ──────────────────────────────────────── */}
-        <section id="experience" className="theme-surface border-t border-surface-container-high/30 bg-section-mid py-12 sm:py-14 md:py-16">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-8">
-            <p className="theme-copy section-kicker mb-6 text-xs font-semibold tracking-[0.25em] uppercase">
-              03 / Experience
-            </p>
-            <div className="grid gap-5 md:grid-cols-2">
-              {workExperience.map((role, index) => (
-                <article
-                  key={role.title}
-                  data-reveal
-                  data-reveal-delay={index * 70}
-                  className="theme-surface accent-card reveal-card rounded-xl border border-surface-container-high bg-surface-container p-5 sm:p-6"
-                >
-                  <div className="mb-1 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                    <h3 className="theme-copy font-headline text-xl font-bold text-on-surface">
-                      {role.title}
-                    </h3>
-                    <span className="theme-copy shrink-0 pt-0.5 text-xs text-on-surface-variant/60">
-                      {role.dates}
-                    </span>
+        <section id="experience" className={SECTION}>
+          <div className={CONTAINER}>
+            <p className={SECTION_LABEL}>Experience</p>
+            <div className="grid gap-4 md:grid-cols-2">
+              {workExperience.map((role) => (
+                <article key={role.title} className={`${CARD} flex flex-col gap-4`}>
+                  <div className="space-y-1">
+                    <p className={META}>{role.dates}</p>
+                    <h3 className="text-xl font-medium text-ink">{role.title}</h3>
+                    <p className="text-sm text-ink-2">
+                      {role.company}
+                      <span aria-hidden="true" className="mx-2 text-ink-3">·</span>
+                      {role.location}
+                    </p>
                   </div>
-                  <p className="theme-copy mb-4 text-sm font-medium text-primary/70">
-                    {role.company} · {role.location}
-                  </p>
                   <ul className="space-y-2">
                     {role.bullets.map((bullet) => (
-                      <li key={bullet} className="theme-copy flex gap-2.5 text-sm text-on-surface-variant/70">
-                        <span className="timeline-dot" aria-hidden="true" />
+                      <li key={bullet} className="flex gap-3 text-sm leading-[22px] text-ink-2">
+                        <span className={BULLET} aria-hidden="true" />
                         <span>{bullet}</span>
                       </li>
                     ))}
@@ -462,27 +364,18 @@ export function HomePage() {
         </section>
 
         {/* ── TECHNICAL SKILLS ────────────────────────────────── */}
-        <section id="skills" className="theme-surface relative border-t border-surface-container-high/30 bg-section-raised py-12 sm:py-14 md:py-16">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-8">
-            <p className="theme-copy section-kicker mb-6 text-xs font-semibold tracking-[0.25em] uppercase">
-              04 / Technical Skills
-            </p>
+        <section id="skills" className={SECTION}>
+          <div className={CONTAINER}>
+            <p className={SECTION_LABEL}>Technical skills</p>
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-              {skillGroups.map(({ label, items }, index) => (
-                <div key={label} data-reveal data-reveal-delay={index * 55} className="reveal-card">
-                  <h3 className="theme-copy section-kicker mb-3 text-xs font-semibold tracking-[0.18em] uppercase">
-                    {label}
-                  </h3>
-                  <div className="flex flex-wrap gap-1.5">
+              {skillGroups.map(({ label, items }) => (
+                <div key={label}>
+                  <h3 className="mb-3 text-[15px] font-medium text-ink">{label}</h3>
+                  <ul className="text-sm leading-6 text-ink-2">
                     {items.map((item) => (
-                      <span
-                        key={item}
-                        className="theme-surface theme-copy accent-pill rounded-md px-2.5 py-1 text-xs font-medium"
-                      >
-                        {item}
-                      </span>
+                      <li key={item}>{item}</li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               ))}
             </div>
@@ -490,46 +383,157 @@ export function HomePage() {
         </section>
 
         {/* ── CONTACT ─────────────────────────────────────────── */}
-        <section id="contact" className="theme-surface relative border-t border-surface-container-high/30 bg-section-raised py-14 sm:py-16 md:py-24">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-8">
-            <p className="theme-copy section-kicker mb-6 text-xs font-semibold tracking-[0.25em] uppercase">
-              05 / Contact
-            </p>
-            <h2 className="theme-copy font-headline text-4xl font-black leading-[0.94] tracking-[-0.02em] text-on-surface sm:text-5xl md:text-7xl">
-              Let&apos;s<br />connect.
+        <section id="contact" className={`${SECTION} pb-32 md:pb-40`}>
+          <div className={CONTAINER}>
+            <p className={SECTION_LABEL}>Contact</p>
+            <h2 className="text-[40px] leading-[1.04] font-medium tracking-[-0.02em] text-ink md:text-[56px] md:tracking-[-0.03em]">
+              Let&apos;s connect
             </h2>
-            <p className="theme-copy mt-5 max-w-lg text-base text-on-surface-variant sm:text-lg">
-              You can reach me at:
-            </p>
-            <div className="mt-10 flex flex-wrap gap-6 sm:gap-8">
-              <a
-                href="mailto:shuangzp@gmail.com"
-                className="inline-link group min-h-[44px] items-center gap-2 break-all font-semibold text-on-surface sm:break-normal"
-              >
-                shuangzp@gmail.com
-                <ArrowRight
-                  aria-hidden="true"
-                  className="h-4 w-4 -translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
-                />
-              </a>
-              <a
-                href="https://linkedin.com/in/isthisjason"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-link group min-h-[44px] items-center gap-2 break-all font-semibold text-on-surface sm:break-normal"
-              >
-                linkedin.com/in/isthisjason
-                <ArrowRight
-                  aria-hidden="true"
-                  className="h-4 w-4 -translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
-                />
-              </a>
-            </div>
+            <ul className="mt-8 flex flex-col gap-4 text-lg sm:flex-row sm:flex-wrap sm:gap-x-8">
+              <li>
+                <a href="mailto:shuangzp@gmail.com" className="text-link break-all text-ink sm:break-normal">
+                  shuangzp@gmail.com
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://linkedin.com/in/isthisjason"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link inline-flex items-center gap-1 text-ink"
+                >
+                  linkedin.com/in/isthisjason
+                  <ArrowUpRight className={`${ICON} text-ink-3`} strokeWidth={1.5} aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/isthisjason"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link inline-flex items-center gap-1 text-ink"
+                >
+                  github.com/isthisjason
+                  <ArrowUpRight className={`${ICON} text-ink-3`} strokeWidth={1.5} aria-hidden="true" />
+                </a>
+              </li>
+            </ul>
           </div>
         </section>
       </main>
-
     </>
+  )
+}
+
+// The first projects get a full-width row; the rest share a two-column grid.
+const FEATURED_COUNT = 2
+
+function ProjectArticle({ project, featured }: { project: ProjectCard; featured: boolean }) {
+  const header = (
+    <div className="flex items-start justify-between gap-4">
+      <div className="space-y-1">
+        <p className={META}>{project.eyebrow}</p>
+        <h3 className="text-xl font-medium text-ink">{project.title}</h3>
+      </div>
+      {project.demoAction ? (
+        <button
+          type="button"
+          onClick={project.demoAction}
+          className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-lg border border-line-strong bg-raised px-3 text-sm font-medium text-ink transition-[border-color,transform] duration-150 ease-out hover:border-ink-3 active:scale-[0.98]"
+        >
+          Try the demo
+        </button>
+      ) : null}
+    </div>
+  )
+
+  const link = project.href ? (
+    <a
+      href={project.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-link inline-flex items-center gap-1 self-start text-sm text-ink-2"
+    >
+      {project.hrefLabel ?? project.href}
+      <ArrowUpRight className={`${ICON} text-ink-3`} strokeWidth={1.5} aria-hidden="true" />
+    </a>
+  ) : null
+
+  const description = <p className="text-[15px] leading-[1.6] text-ink">{project.description}</p>
+
+  const highlights = (
+    <ul className="space-y-2">
+      {project.highlights.map((highlight) => (
+        <li key={highlight} className="flex gap-3 text-sm leading-[22px] text-ink-2">
+          <span className={BULLET} aria-hidden="true" />
+          <span>{highlight}</span>
+        </li>
+      ))}
+    </ul>
+  )
+
+  const stack = (
+    <ul aria-label="Built with" className={`stack-list mt-auto flex flex-wrap gap-x-2 gap-y-1 border-t border-line pt-4 ${META}`}>
+      {project.tech.map((tech) => (
+        <li key={tech}>{tech}</li>
+      ))}
+    </ul>
+  )
+
+  const image = project.image ? (
+    <img
+      src={project.image.src}
+      alt={project.image.alt}
+      width={1200}
+      height={750}
+      loading="lazy"
+      className="block aspect-[16/10] w-full rounded-lg border border-line object-cover object-top"
+    />
+  ) : null
+
+  const cardClass = `${CARD} transition-colors duration-150 ease-out hover:border-line-strong`
+
+  if (!featured) {
+    return (
+      <article className={`${cardClass} flex h-full flex-col gap-4`}>
+        {image}
+        {header}
+        {link}
+        {description}
+        {highlights}
+        {stack}
+      </article>
+    )
+  }
+
+  // Featured: the image (or the summary, when there is no image yet) takes the left half.
+  return (
+    <article className={`${cardClass} grid gap-6 md:col-span-2 md:grid-cols-2 md:gap-8`}>
+      {image ? (
+        <>
+          {image}
+          <div className="flex flex-col gap-4">
+            {header}
+            {link}
+            {description}
+            {highlights}
+            {stack}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex flex-col gap-4">
+            {header}
+            {link}
+            {description}
+          </div>
+          <div className="flex flex-col gap-4 md:pt-1">
+            {highlights}
+            {stack}
+          </div>
+        </>
+      )}
+    </article>
   )
 }
 
